@@ -1,9 +1,9 @@
 package srlog
 
 import (
+	"fmt"
 	"github.com/nvx/go-rfid"
 	prettyconsole "github.com/thessem/zap-prettyconsole"
-	"go.uber.org/zap"
 	"go.uber.org/zap/exp/zapslog"
 	"go.uber.org/zap/zapcore"
 	"log/slog"
@@ -14,6 +14,17 @@ import (
 func InitLogger(name string) {
 	rfid.ErrorAttrs = errorAttrs
 
+	logLevel := zapcore.InfoLevel
+
+	if logLevelStr := os.Getenv("LOG_LEVEL"); logLevelStr != "" {
+		newLevel, err := zapcore.ParseLevel(logLevelStr)
+		if err != nil {
+			fmt.Println("Invalid LOG_LEVEL environment variable value")
+		} else {
+			logLevel = newLevel
+		}
+	}
+
 	ec := prettyconsole.NewEncoderConfig()
 	ec.EncodeTime = prettyconsole.DefaultTimeEncoder(time.RFC3339)
 	ec.CallerKey = "zap_caller"
@@ -21,7 +32,7 @@ func InitLogger(name string) {
 	zapCore := zapcore.NewCore(
 		prettyconsole.NewEncoder(ec),
 		zapcore.Lock(os.Stdout),
-		zap.DebugLevel,
+		logLevel,
 	)
 
 	slog.SetLogLoggerLevel(slog.LevelInfo)
