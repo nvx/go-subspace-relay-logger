@@ -11,8 +11,9 @@ import (
 	"time"
 )
 
-func InitLogger(name string) {
+func InitLogger() {
 	rfid.ErrorAttrs = errorAttrs
+	rfid.DeferWrap = deferWrap
 
 	logLevel := zapcore.InfoLevel
 
@@ -39,7 +40,7 @@ func InitLogger(name string) {
 
 	slog.SetDefault(slog.New(zapslog.NewHandler(
 		zapCore,
-		zapslog.WithName(name),
+		zapslog.WithName(AppName),
 		zapslog.AddStacktraceAt(slog.LevelError),
 	)))
 }
